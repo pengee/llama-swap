@@ -87,6 +87,9 @@ type InflightRequestEntry struct {
 	RespBytes   int64             `json:"resp_bytes"`
 	ElapsedMs   int64             `json:"elapsed_ms"`
 	Metadata    map[string]string `json:"metadata,omitempty"`
+	// APIKey is the display label of the key that authenticated the request
+	// (see server.maskAPIKey), never the raw key; empty when none was sent.
+	APIKey string `json:"api_key,omitempty"`
 }
 
 type ProfileChangedEvent struct {

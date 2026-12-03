@@ -120,6 +120,7 @@
     if (withModel) cols.push({ id: "model", label: "Model", defaultVisible: true });
     cols.push(
       { id: "task", label: "Task", defaultVisible: true },
+      { id: "api_key", label: "API Key", defaultVisible: false },
       { id: "req_path", label: "Path", defaultVisible: false },
       { id: "resp_status_code", label: "Status", defaultVisible: true },
       { id: "resp_content_type", label: "Content-Type", defaultVisible: false },
@@ -156,10 +157,10 @@
     {}
   );
 
+  // Merge over the defaults so columns added after a stored state keep their
+  // default visibility; TanStack reads an id absent from the map as visible.
   // svelte-ignore state_referenced_locally
-  let columnVisibility = $state<VisibilityState>(
-    Object.keys($storedVisibility).length > 0 ? $storedVisibility : defaultVisibility
-  );
+  let columnVisibility = $state<VisibilityState>({ ...defaultVisibility, ...$storedVisibility });
 
   // svelte-ignore state_referenced_locally
   const storedColumnOrder = persistentStore<string[]>(`${storagePrefix}-column-order`, []);
@@ -202,6 +203,7 @@
       { id: "identity", label: "Address", defaultVisible: true },
       { id: "user_agent", label: "User Agent", defaultVisible: true },
       { id: "session_id", label: "Session ID", defaultVisible: true },
+      { id: "api_key", label: "API Key", defaultVisible: false },
       { id: "bytes_received", label: "Bytes Received", defaultVisible: true }
     );
     return cols;
@@ -223,11 +225,10 @@
     {}
   );
   // svelte-ignore state_referenced_locally
-  let inflightColumnVisibility = $state<VisibilityState>(
-    Object.keys($storedInflightVisibility).length > 0
-      ? $storedInflightVisibility
-      : inflightDefaultVisibility
-  );
+  let inflightColumnVisibility = $state<VisibilityState>({
+    ...inflightDefaultVisibility,
+    ...$storedInflightVisibility,
+  });
   // svelte-ignore state_referenced_locally
   const storedInflightColumnOrder = persistentStore<string[]>(
     `${storagePrefix}-inflight-column-order`,
@@ -421,6 +422,16 @@
         accessorKey: "task",
         header: "Task",
         cell: ({ row }) => row.original.task || "-",
+      },
+      {
+        id: "api_key",
+        accessorKey: "api_key",
+        header: () =>
+          renderComponent(HeaderLabel, {
+            label: "API Key",
+            tooltip: "key label before the first hyphen; masked if the key has none",
+          }),
+        cell: ({ row }) => row.original.api_key || "-",
       },
       {
         id: "req_path",
@@ -856,6 +867,8 @@
                   {:else if columnId === "session_id"}
                     {@const session = sessionID(request.req_headers, $uiConfig.activity.session_id)}
                     <MiddleEllipsis value={session} tailLength={8} className="max-w-[14rem] font-mono text-xs" />
+                  {:else if columnId === "api_key"}
+                    <span class="font-mono text-xs">{request.api_key || "-"}</span>
                   {:else if columnId === "bytes_received"}
                     <span class="font-mono text-xs tabular-nums">{formatBytes(request.resp_bytes)}</span>
                   {/if}

@@ -158,6 +158,7 @@ func TestServer_InflightEventPayloadIncludesRequestEntries(t *testing.T) {
 		req = req.WithContext(swaputil.SetContext(req.Context(), swaputil.ReqContextData{
 			Model:   "m1",
 			ModelID: "m1",
+			ApiKey:  "sk-secret-key-1234",
 		}))
 		handler.ServeHTTP(httptest.NewRecorder(), req)
 	}()
@@ -168,6 +169,9 @@ func TestServer_InflightEventPayloadIncludesRequestEntries(t *testing.T) {
 	}
 	if added.Request.Model != "m1" || added.Request.ReqPath != "/props" {
 		t.Errorf("added request = %+v", added.Request)
+	}
+	if added.Request.APIKey != "sk" {
+		t.Errorf("APIKey = %q, want label sk", added.Request.APIKey)
 	}
 
 	close(release)

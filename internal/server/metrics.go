@@ -264,10 +264,13 @@ func (mp *metricsMonitor) newEntry(modelID string, task hint.Task, r *http.Reque
 		upstream = h.Upstream
 	}
 
-	if ctxData, ok := swaputil.ReadContext(r.Context()); ok && len(ctxData.Metadata) > 0 {
-		tm.Metadata = make(map[string]string, len(ctxData.Metadata))
-		for k, v := range ctxData.Metadata {
-			tm.Metadata[k] = v
+	if ctxData, ok := swaputil.ReadContext(r.Context()); ok {
+		tm.APIKey = maskAPIKey(ctxData.ApiKey)
+		if len(ctxData.Metadata) > 0 {
+			tm.Metadata = make(map[string]string, len(ctxData.Metadata))
+			for k, v := range ctxData.Metadata {
+				tm.Metadata[k] = v
+			}
 		}
 	}
 	if selectorID := selectorFromContext(r.Context()); selectorID != "" {

@@ -97,6 +97,7 @@ func (t *inflightTracker) Add(r *http.Request, cancel context.CancelFunc) string
 	if data, ok := swaputil.ReadContext(r.Context()); ok {
 		entry.Model = data.ModelID
 		entry.Metadata = copyMetadata(data.Metadata)
+		entry.APIKey = maskAPIKey(data.ApiKey)
 	}
 
 	t.mu.Lock()

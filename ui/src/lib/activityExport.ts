@@ -148,6 +148,8 @@ export function activityCellText(row: ActivityLogEntry, columnId: string): strin
       return row.src || "-";
     case "task":
       return row.task || "-";
+    case "api_key":
+      return row.api_key || "-";
     case "req_path":
       return row.req_path || "-";
     case "resp_status_code":

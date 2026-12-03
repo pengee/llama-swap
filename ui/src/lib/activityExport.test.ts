@@ -309,6 +309,7 @@ describe("activityCellText", () => {
     expect(activityCellText(row, "gen_speed")).toBe("unknown");
     expect(activityCellText(row, "duration")).toBe("2.50s");
     expect(activityCellText(row, "meta")).toBe("user=bob; tier=gold");
+    expect(activityCellText(entry({ api_key: "sk-s…1234" }), "api_key")).toBe("sk-s…1234");
   });
 
   it("renders dashes for empty values", () => {
@@ -322,6 +323,7 @@ describe("activityCellText", () => {
     expect(activityCellText(empty, "draft_acc_per_round")).toBe("-");
     expect(activityCellText(empty, "draft_per_round")).toBe("-");
     expect(activityCellText(empty, "meta")).toBe("-");
+    expect(activityCellText(empty, "api_key")).toBe("-");
   });
 
   it("returns an empty string for columns without a text form", () => {

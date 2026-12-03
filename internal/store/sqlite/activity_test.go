@@ -59,6 +59,39 @@ func TestStore_ActivityTaskRouteRoundTrip(t *testing.T) {
 	}
 }
 
+// TestStore_ActivityAPIKeyRoundTrip checks the masked key column persists and
+// that api_key sorts on the mask, with keyless rows sorting first ascending.
+func TestStore_ActivityAPIKeyRoundTrip(t *testing.T) {
+	st, err := New("", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	ctx := context.Background()
+
+	entries := []store.ActivityLogEntry{
+		{Timestamp: time.Unix(100, 0), Model: "m", APIKey: "sk-s…1234"},
+		{Timestamp: time.Unix(101, 0), Model: "m"},
+		{Timestamp: time.Unix(102, 0), Model: "m", APIKey: "aa-a…wxyz"},
+	}
+	for _, entry := range entries {
+		if _, err := st.Activity().Insert(ctx, entry); err != nil {
+			t.Fatalf("Insert: %v", err)
+		}
+	}
+
+	page, err := st.Activity().List(ctx, store.ActivityQuery{Limit: 10, Page: 1, Sort: "api_key", Order: "asc"})
+	if err != nil || len(page.Data) != 3 {
+		t.Fatalf("list = %+v, %v", page, err)
+	}
+	want := []string{"", "aa-a…wxyz", "sk-s…1234"}
+	for i, e := range page.Data {
+		if e.APIKey != want[i] {
+			t.Errorf("row %d api_key = %q, want %q", i, e.APIKey, want[i])
+		}
+	}
+}
+
 // TestStore_ActivityTaskBackfill checks migration 00004 labels rows recorded
 // before the task column existed, and leaves reasoning tokens unknown.
 func TestStore_ActivityTaskBackfill(t *testing.T) {

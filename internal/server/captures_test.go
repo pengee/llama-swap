@@ -7,6 +7,7 @@ import (
 	"io"
 	"math/rand"
 	"runtime"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -306,6 +307,36 @@ func TestServer_CaptureCompressConcurrent(t *testing.T) {
 	close(errs)
 	for err := range errs {
 		t.Fatal(err)
+	}
+}
+
+// "label-secret" keys display the label; other keys mask with first/last
+// runes and always hide at least one rune.
+func TestServer_MaskAPIKey(t *testing.T) {
+	cases := []struct {
+		key  string
+		want string
+	}{
+		{"", ""},
+		{"a", "…"},
+		{"ab", "a…"},
+		{"abc", "ab…"},
+		{"abcdefgh", "ab…"},
+		{"abcdefghi", "ab…"},
+		{"abcdefghijkl", "abcd…ijkl"},
+		{"sk-secret-key-1234", "sk"},
+		{"alpha-key-AAAAAAAAAAAAAAAAAAAA", "alpha"},
+		{"ключ-12345678", "ключ"},
+		{"-no-leading-label", "-no-…abel"},
+	}
+	for _, tc := range cases {
+		got := maskAPIKey(tc.key)
+		if got != tc.want {
+			t.Errorf("maskAPIKey(%q) = %q, want %q", tc.key, got, tc.want)
+		}
+		if !strings.Contains(tc.key, "-") && tc.key != "" && strings.Contains(tc.key, got) {
+			t.Errorf("maskAPIKey(%q) = %q, want output that is not a substring of the key", tc.key, got)
+		}
 	}
 }
 

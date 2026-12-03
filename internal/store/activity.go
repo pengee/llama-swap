@@ -56,6 +56,9 @@ type ActivityLogEntry struct {
 	HasCapture bool              `json:"has_capture"`
 	ErrorMsg   string            `json:"error_msg,omitempty"`
 	Metadata   map[string]string `json:"metadata,omitempty"`
+	// APIKey is the display label of the key that authenticated the request
+	// (see server.maskAPIKey); empty for keyless requests and older rows.
+	APIKey string `json:"api_key,omitempty"`
 }
 
 // ActivityFilter narrows which activity rows a query matches. The zero value
@@ -103,6 +106,7 @@ var activitySortKeys = []string{
 	"model",
 	"src",
 	"task",
+	"api_key",
 	"req_path",
 	"resp_status_code",
 	"resp_content_type",

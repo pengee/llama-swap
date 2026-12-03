@@ -225,3 +225,28 @@ func redactHeaders(headers map[string]string) {
 		}
 	}
 }
+
+// maskAPIKey renders an API key for display. Keys of the form
+// "label-secret" show only the label before the first hyphen. Otherwise:
+// first four runes, an ellipsis, last four runes, with too-short keys
+// keeping a one- or two-rune prefix so a mask always hides at least one
+// rune. Activity rows and the inflight event stream carry these display
+// values; the raw key never persists or publishes.
+func maskAPIKey(key string) string {
+	if label, _, found := strings.Cut(key, "-"); found && label != "" {
+		return label
+	}
+	runes := []rune(key)
+	switch {
+	case len(runes) == 0:
+		return ""
+	case len(runes) >= 12:
+		return string(runes[:4]) + "…" + string(runes[len(runes)-4:])
+	case len(runes) >= 3:
+		return string(runes[:2]) + "…"
+	case len(runes) == 2:
+		return string(runes[:1]) + "…"
+	default:
+		return "…"
+	}
+}

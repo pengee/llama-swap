@@ -194,6 +194,27 @@ func TestMetricsMonitor_RecordMetadata(t *testing.T) {
 	}
 }
 
+func TestMetricsMonitor_RecordStoresMaskedAPIKey(t *testing.T) {
+	mm := newTestMetricsMonitor(t, nil, 10, 0)
+	r := httptest.NewRequest(http.MethodPost, "/v1/chat/completions", nil)
+	r = r.WithContext(swaputil.SetContext(r.Context(), swaputil.ReqContextData{
+		ModelID: "m",
+		ApiKey:  "sk-secret-key-1234",
+	}))
+
+	w := httptest.NewRecorder()
+	copier := newBodyCopier(w)
+	copier.WriteHeader(http.StatusOK)
+	copier.Write([]byte(`{"usage":{"prompt_tokens":1,"completion_tokens":2}}`))
+
+	mm.record("m", hint.TaskChat, r, copier, 0, nil, nil)
+
+	entries := metricsEntries(t, mm)
+	require.Len(t, entries, 1)
+	assert.Equal(t, "sk", entries[0].APIKey)
+	assert.NotContains(t, entries[0].APIKey, "secret-key")
+}
+
 // TestMetricsMonitor_RecordClientClosed covers #1029: a client that hangs up
 // before a response is written must not be filed as a successful (empty-body)
 // metric. It is recorded with the 499 sentinel and a client-cancelled

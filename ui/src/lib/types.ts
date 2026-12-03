@@ -92,6 +92,8 @@ export interface ActivityLogEntry {
   has_capture: boolean;
   error_msg?: string;
   metadata?: Record<string, string>;
+  /** Display label of the API key that authenticated the request (text before the first hyphen, else masked); never the raw key. */
+  api_key?: string;
 }
 
 export interface TailcatStatus {
@@ -157,6 +159,8 @@ export interface InflightRequestEntry {
   elapsed_ms: number;
   client_received_at_ms?: number;
   metadata?: Record<string, string>;
+  /** Display label of the API key that authenticated the request (text before the first hyphen, else masked); never the raw key. */
+  api_key?: string;
 }
 
 export interface InFlightStats {
